@@ -1,0 +1,187 @@
+# **Program 10 – Kubernetes Dashboard and CLI for Cluster Monitoring**
+
+### **Step 1: Start Minikube**
+
+**Terminal 1**
+
+```
+minikube start --cpus=2 --memory=4096
+```
+
+### **Step 2: Enable Kubernetes Dashboard**
+
+**Terminal 1**
+
+```
+minikube dashboard
+```
+
+Keep this terminal running.
+
+### **Step 3: Create Deployment File – deployment.yaml**
+
+**Open Terminal 2**
+
+```
+mkdir Program-10
+cd Program-10
+nano deployment.yaml
+```
+
+Paste:
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+```
+
+Save: `Ctrl + O` → Enter → `Ctrl + X`
+
+### **Step 4: Create Service File – service.yaml**
+
+**Terminal 2**
+
+```
+nano service.yaml
+```
+
+Paste:
+
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  selector:
+    app: nginx
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: NodePort
+```
+
+Save: `Ctrl + O` → Enter → `Ctrl + X`
+
+### **Step 5: Apply Resources**
+
+**Terminal 2**
+
+```
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+```
+
+### **Step 6: Monitor via CLI**
+
+**Terminal 2**
+
+```
+kubectl get pods
+```
+
+### **Step 7: Check Nodes**
+
+**Terminal 2**
+
+```
+kubectl get nodes
+```
+
+### **Step 8: Check Services**
+
+**Terminal 2**
+
+```
+kubectl get svc
+```
+
+### **Step 9: Check Pod Logs**
+
+**Terminal 2**
+
+```
+kubectl logs <pod-name>
+```
+
+Replace `<pod-name>` with the actual pod name from Step 6.
+
+### **Step 10: Describe Pods**
+
+**Terminal 2**
+
+```
+kubectl describe pod <pod-name>
+```
+
+Replace `<pod-name>` with the actual pod name from Step 6.
+
+### **Step 11: Access Application via Minikube**
+
+**Terminal 2**
+
+```
+minikube service nginx-service
+```
+
+The Nginx application opens in the web browser.
+
+### **Step 12: Open Dashboard and Monitor All Pods**
+
+**Terminal 1**
+
+The dashboard should already be running from Step 2. Open its browser tab and monitor the pods.
+
+### **Step 13: Clean-up Process – Delete All Pods**
+
+**Terminal 2**
+
+```
+kubectl delete pods --all
+```
+
+### **Step 14: Delete All Services**
+
+**Terminal 2**
+
+```
+kubectl delete svc --all
+```
+
+### **Step 15: Delete All Deployments**
+
+**Terminal 2**
+
+```
+kubectl delete deployments --all
+```
+
+### **Step 16: Stop Minikube**
+
+**Terminal 2**
+
+```
+minikube stop
+```
+
+**Note:** Deleting all pods in Step 13 will cause the Deployment to recreate its two pods automatically. Steps 14–15 then remove the service and deployment.
