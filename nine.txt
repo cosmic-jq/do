@@ -1,0 +1,422 @@
+# **Program 9: Organize Kubernetes Pods Using Labels and Namespaces**
+
+
+## **Step 1: Start Minikube**
+
+Open Ubuntu Terminal and execute:
+
+```
+minikube start
+```
+
+Check Kubernetes cluster information:
+
+```
+kubectl cluster-info
+```
+
+Expected output:
+
+```
+Kubernetes control plane is running
+CoreDNS is running
+```
+
+## **Step 2: Create project folder**
+
+Navigate to your DevOps folder:
+
+```
+cd ~/Desktop/DevOps
+```
+
+Create a folder for Program 9:
+
+```
+mkdir prog9
+cd prog9
+```
+
+If you have already created this folder, simply execute:
+
+```
+cd ~/Desktop/DevOps/prog9
+```
+
+## **Step 3: Create namespaces.yaml**
+
+Create the YAML file using the terminal:
+
+```
+nano namespaces.yaml
+```
+
+Enter the following code:
+
+```
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+
+```
+
+Save the file:
+
+- Press `Ctrl + O`
+- Press `Enter`
+- Press `Ctrl + X`
+
+Verify the file:
+
+```
+cat namespaces.yaml
+```
+
+## **Step 4: Create pods.yaml**
+
+Create the second YAML file:
+
+```
+nano pods.yaml
+```
+
+Enter the following code:
+
+```
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+  namespace: dev
+  labels:
+    app: frontend
+    env: dev
+spec:
+  containers:
+  - name: frontend
+    image: nginx
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-pod
+  namespace: dev
+  labels:
+    app: backend
+    env: dev
+spec:
+  containers:
+  - name: backend
+    image: nginx
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+  namespace: prod
+  labels:
+    app: frontend
+    env: prod
+spec:
+  containers:
+  - name: frontend
+    image: nginx
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-pod
+  namespace: prod
+  labels:
+    app: backend
+    env: prod
+spec:
+  containers:
+  - name: backend
+    image: nginx
+    ports:
+    - containerPort: 80
+
+```
+
+Save using:
+
+- `Ctrl + O`
+- `Enter`
+- `Ctrl + X`
+
+Verify:
+
+```
+cat pods.yaml
+```
+
+## **Step 5: Apply the namespace YAML file**
+
+Execute:
+
+```
+kubectl apply -f namespaces.yaml
+```
+
+Expected output:
+
+```
+namespace/dev created
+namespace/prod created
+```
+
+## **Step 6: Apply the pods YAML file**
+
+Execute:
+
+```
+kubectl apply -f pods.yaml
+```
+
+Expected output:
+
+```
+pod/frontend-pod created
+pod/backend-pod created
+pod/frontend-pod created
+pod/backend-pod created
+```
+
+## **Step 7: Verify namespaces**
+
+Execute:
+
+```
+kubectl get namespaces
+```
+
+Expected output:
+
+```
+NAME      STATUS
+default   Active
+dev       Active
+prod      Active
+```
+
+## **Step 8: Verify pods by namespace**
+
+Display development pods:
+
+```
+kubectl get pods -n dev
+```
+
+Display production pods:
+
+```
+kubectl get pods -n prod
+```
+
+Expected output for each namespace:
+
+```
+NAME           READY   STATUS
+backend-pod    1/1     Running
+frontend-pod   1/1     Running
+```
+
+## **Step 9: Check all pod statuses**
+
+Execute:
+
+```
+kubectl get pods -A
+```
+
+Expected output for your four pods:
+
+```
+NAMESPACE   NAME           READY   STATUS
+dev         backend-pod    1/1     Running
+dev         frontend-pod   1/1     Running
+prod        backend-pod    1/1     Running
+prod        frontend-pod   1/1     Running
+```
+
+## **Step 10: Filter pods using existing labels**
+
+**1. List all frontend pods in dev namespace**
+
+```
+kubectl get pods -n dev -l app=frontend
+```
+
+**2. List all backend pods in prod namespace**
+
+```
+kubectl get pods -n prod -l app=backend
+```
+
+**3. Display all pods with their labels**
+
+```
+kubectl get pods -A --show-labels
+```
+
+Expected labels:
+
+```
+dev   frontend-pod   app=frontend,env=dev
+dev   backend-pod    app=backend,env=dev
+prod  frontend-pod   app=frontend,env=prod
+prod  backend-pod    app=backend,env=prod
+```
+
+# **Additional modification**
+
+## **Step 11: Add more labels through the terminal**
+
+
+**1. Add labels to development frontend pod**
+
+```
+kubectl label pod frontend-pod -n dev team=mca
+kubectl label pod frontend-pod -n dev tier=web
+kubectl label pod frontend-pod -n dev stage=testing
+```
+
+**2. Add labels to development backend pod**
+
+```
+kubectl label pod backend-pod -n dev team=mca
+kubectl label pod backend-pod -n dev tier=application
+kubectl label pod backend-pod -n dev stage=testing
+```
+
+**3. Add labels to production frontend pod**
+
+```
+kubectl label pod frontend-pod -n prod team=mca
+kubectl label pod frontend-pod -n prod tier=web
+kubectl label pod frontend-pod -n prod stage=production
+```
+
+**4. Add labels to production backend pod**
+
+```
+kubectl label pod backend-pod -n prod team=mca
+kubectl label pod backend-pod -n prod tier=application
+kubectl label pod backend-pod -n prod stage=production
+```
+
+Expected output for each command:
+
+```
+pod/frontend-pod labeled
+pod/backend-pod labeled
+```
+
+## **Step 12: Display all newly added labels**
+
+Execute:
+
+```
+kubectl get pods -A --show-labels
+```
+
+Expected output for your four pods:
+
+```
+NAMESPACE   NAME           LABELS
+dev         backend-pod    app=backend,env=dev,stage=testing,team=mca,tier=application
+dev         frontend-pod   app=frontend,env=dev,stage=testing,team=mca,tier=web
+prod        backend-pod    app=backend,env=prod,stage=production,team=mca,tier=application
+prod        frontend-pod   app=frontend,env=prod,stage=production,team=mca,tier=web
+```
+
+## **Step 13: Filter pods based on separate environments**
+
+This is the main additional modification.
+
+**1. Display testing environment pods**
+
+```
+kubectl get pods -A -l stage=testing
+```
+
+Expected: Two pods from the `dev` namespace.
+
+**2. Display production environment pods**
+
+```
+kubectl get pods -A -l stage=production
+```
+
+Expected: Two pods from the `prod` namespace.
+
+**3. Display frontend pods**
+
+```
+kubectl get pods -A -l tier=web
+```
+
+Expected: Two frontend pods.
+
+**4. Display backend pods**
+
+```
+kubectl get pods -A -l tier=application
+```
+
+Expected: Two backend pods.
+
+**5. Filter using multiple labels**
+
+Development frontend:
+
+```
+kubectl get pods -n dev -l app=frontend,stage=testing
+```
+
+Production backend:
+
+```
+kubectl get pods -n prod -l app=backend,stage=production
+```
+
+Both commands should return one matching pod each.
+
+## **Step 14: Clean-up process**
+
+After completing the experiment, execute the following commands.
+
+**Delete all pods in dev:**
+
+```
+kubectl delete pods --all -n dev
+```
+
+**Delete all pods in prod:**
+
+```
+kubectl delete pods --all -n prod
+```
+
+**Delete both namespaces:**
+
+```
+kubectl delete namespace dev prod
+```
+
+
